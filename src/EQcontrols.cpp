@@ -1,6 +1,7 @@
 #include "EQcontrols.hpp"
 
 #include "EQIO.hpp"
+#include "EQstate.hpp"
 namespace EQ {
 
 void ChangeInputDevice(int id) {

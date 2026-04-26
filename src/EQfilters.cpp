@@ -2,11 +2,13 @@
 
 #include <cmath>
 
+#include "EQstate.hpp"
+
 namespace EQ {
 
 void ChangeLowShelf(unsigned int index, double gaindB, double cofreq) {
   const double gain = std::pow(10.0, ((double)gaindB / 20.0));
-  const double angcofreq = (cofreq * 2 * pi) / FS;
+  const double angcofreq = (cofreq * 2 * EQ::pi) / FS;
   const double omega = std::tan(angcofreq / 2);
   eqstate.filters[index][0][0] =
       std::sqrt(gain) * (std::sqrt(gain) * std::pow(omega, 2.0) +

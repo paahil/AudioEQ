@@ -9,6 +9,8 @@
 
 #include "EQcontrols.hpp"
 #include "EQfilters.hpp"
+#include "EQstate.hpp"
+
 namespace EQ {
 unsigned int BitReverse(unsigned int x, int log2n) {
   int n = 0;
@@ -21,7 +23,7 @@ unsigned int BitReverse(unsigned int x, int log2n) {
   return n;
 }
 
-void CalculateSpectrum(double *sig, unsigned int len) {
+void CalculateSpectrum(double* sig, unsigned int len, unsigned int chan) {
   typedef std::complex<double> cmplx;
   const cmplx J(0, 1);
   unsigned int flen = len / 2;
@@ -48,13 +50,13 @@ void CalculateSpectrum(double *sig, unsigned int len) {
     }
   }
   for (unsigned int k = 0; k < flen; k++) {
-    eqstate.eqoutput[k] = 20 * std::log10(std::abs(b[k]) / len);
+    eqstate.eqoutput[chan][k] = 20 * std::log10(std::abs(b[k]) / len);
   }
 }
 
-int RWSoundCard(void *outputBuffer, void *inputBuffer,
+int RWSoundCard(void* outputBuffer, void* inputBuffer,
                 unsigned int nBufferFrames, double streamTime,
-                RtAudioStreamStatus status, void *data) {
+                RtAudioStreamStatus status, void* data) {
   if (status) std::cout << "Stream over/underflow detected." << std::endl;
 
   unsigned int bytes = nBufferFrames * 2 * 8;
@@ -72,9 +74,9 @@ int RWSoundCard(void *outputBuffer, void *inputBuffer,
     }
   }
 
-  for (int i = 0; i < eqstate.nfilter; i++) {
-    Filter(cntrls, channel1, i, 0, SIZE / 2);
-    Filter(cntrls, channel2, i, 1, SIZE / 2);
+  for (int i = 0; i < nfilter; i++) {
+    Filter(channel1, i, 0, SIZE / 2);
+    Filter(channel2, i, 1, SIZE / 2);
   }
   double output[SIZE];
   for (unsigned int i = 0; i < SIZE; i++) {

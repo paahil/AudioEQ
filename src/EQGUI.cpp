@@ -3,6 +3,7 @@
 #include <csignal>
 
 #include "EQcontrols.hpp"
+#include "EQstate.hpp"
 #include "RtAudio.h"
 
 // Main code
@@ -176,7 +177,18 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 }
 
 void drawDeviceChoise() {
-  const int n = eqstate.adac.getDeviceCount();
-  const char* devices[] = (const char*)eqstate.adac.getDeviceNames;
-  ImGui::Combo("Devices", eqstate.outputid, devices)
+  const int n = EQ::eqstate.adac.getDeviceCount();
+  std::vector<std::string> devices = EQ::eqstate.adac.getDeviceNames();
+  if (ImGui::BeginCombo("Devices", NULL, 0)) {
+    for (int i = 0; i < n; i++) {
+      const bool isSelected = (EQ::eqstate.outputid == i);
+      if (ImGui::Selectable(devices[i].c_str(), isSelected)) {
+        EQ::eqstate.outputid = i;
+      }
+      if (isSelected) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  }
 }

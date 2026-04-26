@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "EQcontrols.hpp"
+#include "EQstate.hpp"
 
 namespace EQ {
 enum FiltTypes { LShelf, HShelf, ParamEQ };
